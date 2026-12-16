@@ -1,0 +1,14 @@
+# Собранные пакеты
+/build/
+
+# Локальные клоны и служебное
+/coddy-agent/
+*.wasm
+*.zip
+
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
