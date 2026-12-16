@@ -72,10 +72,10 @@ in log files.
 
 ## How to find your user id
 
-`admins` in the channel policy takes **numeric MAX user ids** — of people, not of the bot. Ways to
+`admins` in the channel policy takes **numeric MAX user ids** — of users, not of the bot. Ways to
 get one:
 
-- In the Coddy log: the host writes the peer as `peer=user:<id>` when a person presses a card button.
+- In the Coddy log: the host writes the peer as `peer=user:<id>` when a user presses a card button.
 - Through the Bot API: `GET https://platform-api2.max.ru/updates` with the bot token shows
   `sender.user_id` in message updates (and `callback.user.user_id` in callback updates).
 

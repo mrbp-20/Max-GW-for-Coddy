@@ -58,7 +58,7 @@ The channel key used in `config.yaml` is the extension id plus the channel id:
 3. `handleUpdate` turns `message_created` into a `messenger.Incoming` — text, attachments, the
    quoted message — and calls `client.Deliver`. The host checks the channel policy, resolves or opens
    the session, runs the turn and splits the answer.
-4. `message_callback` — a card button: `client.Answer` with the card and the person's choice; a
+4. `message_callback` — a card button: `client.Answer` with the card and the user's choice; a
    free-text answer after «Свой ответ» is returned to the pending question.
 5. `bot_started` — the same as `/start`.
 6. `bot_added` / `bot_removed` — a letter to the administrators (this repository's `groupnotice.go`).

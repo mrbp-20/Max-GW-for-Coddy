@@ -9,7 +9,7 @@ to MAX.
 
 ## What it does
 
-- A direct chat or a group chat in MAX becomes a Coddy session: the agent answers where the person wrote.
+- A direct chat or a group chat in MAX becomes a Coddy session: the agent answers where the user wrote.
 - Incoming text, photos and documents; a reply quote travels with the quoted picture; everything is
   handed to the turn.
 - Outgoing answers are split at 4000 UTF-16 units, retried on transient failures and parked in a
@@ -69,5 +69,5 @@ to MAX.
 
 MIT — see [LICENSE](LICENSE).
 
-Built on [Coddy](https://github.com/coddy-project/coddy-agent) by Pavel Rykov and on the MAX
-messenger example from [coddy-project/coddy-extentions](https://github.com/coddy-project/coddy-extentions).
+Made for [Coddy](https://github.com/coddy-project/coddy-agent) by Pavel Rykov; the adapter
+started from the MAX messenger example in [coddy-project/coddy-extentions](https://github.com/coddy-project/coddy-extentions).

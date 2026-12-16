@@ -9,7 +9,7 @@
 
 ## Что умеет
 
-- Личная беседа или группа в MAX становится беседой Coddy: агент отвечает там, где человек написал.
+- Личная беседа или группа в MAX становится беседой Coddy: агент отвечает там, где пользователь написал.
 - Входящие текст, фото и документы; цитата приходит вместе с цитируемой картинкой; всё уходит в ход.
 - Исходящие ответы режутся по 4000 единиц UTF-16, повторяются при временных сбоях и складываются в
   постоянную очередь, если MAX молчит.
@@ -68,5 +68,5 @@
 
 MIT — см. [LICENSE](LICENSE).
 
-Основано на [Coddy](https://github.com/coddy-project/coddy-agent) Павла Рыкова и на примере
-мессенджера MAX из [coddy-project/coddy-extentions](https://github.com/coddy-project/coddy-extentions).
+Сделана для [Coddy](https://github.com/coddy-project/coddy-agent) Павла Рыкова; за основу
+адаптера взят пример мессенджера MAX из [coddy-project/coddy-extentions](https://github.com/coddy-project/coddy-extentions).

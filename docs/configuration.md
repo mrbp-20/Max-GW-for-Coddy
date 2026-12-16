@@ -126,7 +126,7 @@ MAX client shows on `/`:
 | `/mcp <name> on\|off` | admins | switches an MCP server |
 | `/agent`, `/plan`, `/ask` | admins | switches the session permission mode |
 
-A command a person may not run simply answers that it is for the administrators.
+A command a user may not run simply answers that it is for the administrators.
 
 ## Texts, limits and features (manifest)
 
