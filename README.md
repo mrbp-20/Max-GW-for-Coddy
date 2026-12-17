@@ -30,7 +30,7 @@ to MAX.
 
 | What | Why |
 |---|---|
-| **Coddy with messenger channels (API 3)** — 1.4.97 or newer | Channels appeared in 1.4.97 (PR #833). The fixes found while running it here (issues #859–#865, #872, #874, #875) are in PR #870 — use a Coddy build that includes it (the release with it is being prepared). |
+| **Coddy with messenger channels (API 3)** — 1.4.106 or newer | Messenger channel extensions are supported since Coddy 1.4.97, and the fixes the gateway relies on arrived in 1.4.106. Use 1.4.106 or newer. |
 | **Go 1.26 or newer** | to build from source; `go.mod` asks for toolchain `go1.27.5`: <https://go.dev/dl/> |
 | **Python 3** | `build.sh` packs the ZIP |
 | **git** | to clone Coddy and this repository |
