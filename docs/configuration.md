@@ -1,38 +1,38 @@
 # Configuration
 
-Everything about the channel is set in two places:
+Three places decide how the channel behaves:
 
-- **`config.yaml`** — where the package comes from (`extensions.packages`) and who is allowed what
-  (`extensions.channels`); the Coddy home is `~/.coddy` by default, another one is chosen with
-  `-home <dir>` or `CODDY_HOME`.
+- **`config.yaml`** — where the package comes from (`extensions.packages`) and who may do what
+  (`extensions.channels`). Coddy's home directory is `~/.coddy` by default; another one is set with
+  `-home <dir>` or the `CODDY_HOME` variable.
 - **the token** — in `<CODDY_HOME>/.env` as `MAX_BOT_TOKEN=…` (not in `config.yaml`).
-- **the package's own `manifest.json`** — reply texts, limits, declared features. They travel inside
-  `max.zip`; to change a text, edit `max/manifest.json` and run `build.sh` again.
+- **the package's `manifest.json`** — reply texts, limits, declared features. It travels inside
+  `max.zip`: to change a text, edit `max/manifest.json` and run `build.sh` again.
 
 ## Connecting the package
 
 ```yaml
 extensions:
   packages:
-    - path: packages/max.zip          # relative to config.yaml, or absolute
+    - path: packages/max.zip          # relative to config.yaml, or an absolute path
     - path: /opt/coddy-packets/max.zip
 ```
 
 | Key | Type | Meaning |
 |---|---|---|
-| `path` | string | Path to the ZIP: relative to the directory of `config.yaml` or absolute |
-| `enabled` | boolean | omitted = `true`; set `enabled: false` to install the package disabled |
+| `path` | string | Path to the ZIP: relative to the `config.yaml` directory or absolute |
+| `enabled` | boolean | Omitted means `true`; `enabled: false` installs the package switched off |
 
-Packages are approved by digest. Replacing the file at the same path with different bytes does not
-replace an installed package — the startup warns about a different digest and keeps the old one;
-remove the catalog entry (`<CODDY_HOME>/extensions/max-messenger.json`, or Settings → Extensions)
-first. A package list change is read at startup.
+Packages are approved by digest. Swapping the file at the same path for different bytes will not work:
+at start Coddy warns about the other digest and keeps the old package. To install a new one, remove the
+catalog entry first — **Settings → Extensions** or the file
+`<CODDY_HOME>/extensions/max-messenger.json`. The package list is read at start.
 
-The settings page **Settings → Extensions** shows the same list beside the installed catalog.
+The **Settings → Extensions** page shows the same list next to the installed catalog.
 
 ## Channel policy
 
-The channel's key is **`max-messenger/main`** (extension id / channel id).
+The channel key is **`max-messenger/main`** (the extension id and the channel id).
 
 ```yaml
 extensions:
@@ -57,57 +57,57 @@ extensions:
 
 | Key | Type | Meaning |
 |---|---|---|
-| `admins` | list of strings | Numeric MAX user ids of the bot's administrators. Admin-only commands (`/clear`, `/resume`, `/history`, `/model`, `/mcp`), mode changes and permission cards are theirs. |
-| `default_access` | `allow` \| `deny` \| `admins` | Fallback for a conversation without a matching entry. Empty means `allow`. |
-| `require_workspace` | boolean | When true, a group must resolve a workspace directory (see below); a group without one is refused. |
-| `resume_all` | list of admin ids | Administrators who may list and switch to **any** session of the server; each id must already be in `admins`. |
-| `chats` | map: chat id → policy | Per-group overrides (see the table below). The chat id is negative and written as a quoted string. |
+| `admins` | list of strings | Numeric MAX user ids — the bot's administrators. They own the admin-only commands (`/clear`, `/resume`, `/history`, `/model`, `/mcp`), mode changes and permission cards |
+| `default_access` | `allow` \| `deny` \| `admins` | Access by default for a conversation with no entry. Empty means `allow` |
+| `require_workspace` | boolean | With `true` a group must have a working directory (see below); a group without one is refused |
+| `resume_all` | list of ids from `admins` | Administrators who may view and switch to **any** session of the server; each id must already be in `admins` |
+| `chats` | map: chat id → policy | Rules of its own for a group (table below). A chat id is negative and written as a quoted string |
 
-### How `access` is decided
+### How access is decided
 
-**Direct chat.** With `default_access` `deny` or `admins`, a non-admin is refused; with `allow` or
-empty, anyone can write to the bot.
+**A direct chat.** With `default_access` `deny` or `admins` a non-admin is refused; with `allow` or
+empty anyone may write to the bot.
 
-**Group.** The `access` of `chats[<chat id>]` wins; without an entry the `default_access` applies:
+**A group.** The `access` from `chats[<chat id>]` wins; without an entry `default_access` applies:
 
-| `access` | Who is let in |
+| `access` | Who gets in |
 |---|---|
 | `deny` | nobody; the group gets `chat_denied_text` |
-| `admins` | only `admins` plus the ids in that group's `users` |
-| `allow` (or empty) | everyone — unless the group's `users` list is not empty, then only `admins` plus that list |
+| `admins` | only `admins` plus the ids from this group's `users` |
+| `allow` (or empty) | everyone — unless the group's `users` names specific people, then only `admins` and that list |
 
-Non-administrators are admitted to read files inside the workspace and to ask; a tool that needs a
-permission prompt is not confirmed for them (`NonAdminTurn`).
+A non-administrator may read files inside the working directory and ask questions; a tool that needs
+confirmation is not confirmed for them (`NonAdminTurn`).
 
-### Per-group keys (`chats.<chat id>`)
+### Group keys (`chats.<chat id>`)
 
 | Key | Type | Meaning |
 |---|---|---|
 | `access` | `allow` \| `deny` \| `admins` | Who may write in this group (above) |
-| `users` | list of strings | User ids allowed beside the administrators |
-| `workspace` | string | **Absolute** path of the group's working directory; must exist. A group's sessions are created with it, and a resumed session whose directory differs is refused with both paths named |
-| `resume_all` | list of strings | Admin ids of this group who may switch to any server session |
+| `users` | list of strings | User ids admitted beside the administrators |
+| `workspace` | string | An **absolute** path of the group's working directory; it must exist. The group's sessions are created with it, and resuming a session with another directory is refused with both paths named |
+| `resume_all` | list of strings | Ids of this group's admins who may switch to any session of the server |
 | `presentation` | object | What the group is shown (below) |
 
-### `presentation` — what a chat is shown
+### `presentation` — what the chat is shown
 
-The technical capabilities stay as declared by the extension; `presentation` only narrows what a
-chat sees. Absent fields keep the current behaviour.
+The features stay declared by the extension; `presentation` only narrows what a chat sees. Omitted
+fields keep the current behaviour.
 
 | Key | Meaning |
 |---|---|
 | `steps` | Tool step cards (in a group `false` keeps commands and output out of the chat) |
-| `cards` | Permission cards and structured question cards |
-| `narrative` | Intermediate assistant text, streamed between tool calls |
-| `reasoning` | Model reasoning chunks |
+| `cards` | Permission cards and questions |
+| `narrative` | Intermediate assistant text between tool calls |
+| `reasoning` | Pieces of the model's reasoning |
 
-A group usually gets `steps: false` and `cards: false`. Even then the group is not left without a
-word: the first failed tool in a turn produces one plain line (`tool_failure_text`), and a permission
-request sent to the administrators for approval is announced with `approval_requested_text`.
+A group is usually given `steps: false` and `cards: false`. It is not left silent, though: the first
+tool failure of a turn gives one plain line (`tool_failure_text`), and a permission request that went
+to the administrators is announced with `approval_requested_text`.
 
 ## The command set
 
-The bot publishes its command menu to MAX at start (`PATCH /me/commands`, 11 commands) — the menu the
+At start the bot publishes the command menu in MAX (`PATCH /me/commands`, 11 commands) — the hint the
 MAX client shows on `/`:
 
 `/start` · `/help` · `/model` · `/stop` · `/agent` · `/plan` · `/ask` · `/context` · `/goal` ·
@@ -115,38 +115,38 @@ MAX client shows on `/`:
 
 | Command | Who | What it does |
 |---|---|---|
-| `/help`, `/start` | everyone | answered by the host without calling the model |
+| `/help`, `/start` | everyone | answered by the host, without calling the model |
 | `/context` | everyone | session title, model, context window and token usage |
-| `/goal <text>` | everyone | starts a turn with a goal (empty `/goal` asks for the text) |
+| `/goal <text>` | everyone | starts a turn with a goal (an empty `/goal` asks for the text) |
 | `/stop` | everyone | stops the running turn |
-| `/model [id]` | admins | shows models as buttons, switches the session model |
-| `/resume [id or part of title]` | admins | lists sessions as buttons and switches the chat to one |
-| `/history <session id> [page]` | admins | transcript pages, newest first, 15 lines a page |
-| `/clear` | admins | starts a new session, the old one stays on disk |
-| `/mcp <name> on\|off` | admins | switches an MCP server |
-| `/agent`, `/plan`, `/ask` | admins | switches the session permission mode |
+| `/model [id]` | admins | lists models as buttons, switches the session's model |
+| `/resume [id or part of a title]` | admins | lists sessions as buttons, switches the chat to the chosen one |
+| `/history <session id> [page]` | admins | transcript pages, newest first, 15 lines each |
+| `/clear` | admins | starts a new session; the previous one stays on disk |
+| `/mcp <name> on\|off` | admins | turns an MCP server on or off |
+| `/agent`, `/plan`, `/ask` | admins | switches the session's permission mode |
 
-A command a user may not run simply answers that it is for the administrators.
+A command a user is not allowed to run simply replies that it is for administrators.
 
-## Texts, limits and features (manifest)
+## Texts, limits and features (the manifest)
 
-All reply texts live in `settings` of `max/manifest.json` and are in Russian by default. A blank
-value falls back to the host's English text. The main keys:
+All reply texts live in `settings` of `max/manifest.json` and default to Russian. An empty value means
+the host's English text is used. The main keys:
 
-| Keys | Used for |
+| Keys | For |
 |---|---|
 | `help_text`, `start_text` | `/help` and `/start` |
-| `context_*` | `/context` rows and heading (`context_header_template` with `{title}`) |
-| `resume_*` | `/resume` list, labels and refusal messages |
-| `model_*` | `/model` list and switch confirmation |
-| `history_*` | `/history` usage and pages |
+| `context_*` | `/context` lines and header (`context_header_template` with `{title}`) |
+| `resume_*` | the `/resume` list, labels and refusals |
+| `model_*` | the `/model` list and the switch confirmation |
+| `history_*` | `/history` hints and pages |
 | `clear_text`, `clear_busy_text`, `stop_text`, `stop_idle_text` | `/clear` and `/stop` replies |
-| `tool_failure_text`, `approval_requested_text` | the group notice about a failed tool and about a permission sent to admins |
-| `command_error_text`, `message_error_text` | a failed command or message |
-| `admin_required_text`, `chat_denied_text`, `user_denied_text`, `group_user_denied_text` | refusals by policy |
-| `file_error_template` | a file that was not delivered (`{name}`, `{error}`) |
+| `tool_failure_text`, `approval_requested_text` | the group line about a failed tool and about a permission request sent to the admins |
+| `command_error_text`, `message_error_text` | a command or a message that could not be handled |
+| `admin_required_text`, `chat_denied_text`, `user_denied_text`, `group_user_denied_text` | policy refusals |
+| `file_error_template` | a file was not delivered (`{name}`, `{error}`) |
 
-The manifest also declares the technical envelope:
+The manifest also declares the technical frame:
 
 ```json
 "limits": {
@@ -160,22 +160,22 @@ The manifest also declares the technical envelope:
 "retry": { "text_ms": [2000, 4000, 8000], "media_ms": [3000, 6000, 9000] }
 ```
 
-and the capabilities: `files`, `edit`, `typing`, `cards`, `steps`, `commands`, `stream`, `measure`
-(`reasoning` is off: MAX shows its thoughts English and raw).
+and the features: `files`, `edit`, `typing`, `cards`, `steps`, `commands`, `stream`, `measure`
+(`reasoning` is off: MAX shows reasoning in English and raw).
 
-## Permission modes
+## Permission mode
 
-How often the agent asks before doing something is a Coddy setting, not this channel's: it lives in
+How often the agent asks before acting is a Coddy setting, not a channel one: it lives in
 `<CODDY_HOME>/permission-mode.json`:
 
 ```json
 {"permissionMode": "ask"}
 ```
 
-`ask` — every request becomes a card; `accept_edits` — edits allowed, commands still asked;
-`bypass` — nothing asked. In a group a card goes to the administrators in private, and the group
-gets `approval_requested_text`; with `presentation.cards: false` the request still reaches the
-administrators' private chats.
+`ask` — every request becomes a card; `accept_edits` — edits are allowed, commands are still asked
+about; `bypass` — nothing is asked. In a group the card goes to the administrators in a direct chat and
+the group sees `approval_requested_text`; with `presentation.cards: false` the request still reaches
+the administrators' direct chats.
 
 ## A complete minimal config
 
