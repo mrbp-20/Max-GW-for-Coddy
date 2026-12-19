@@ -2,7 +2,7 @@
   "api": 3,
   "id": "max-messenger",
   "name": "MAX Messenger",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "MAX Bot API channel for Coddy",
   "backend": {
     "type": "wazero",

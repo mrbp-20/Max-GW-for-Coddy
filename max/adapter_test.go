@@ -73,6 +73,39 @@ func TestMAXIncomingMessageIncludesQuotedFiles(t *testing.T) {
 	}
 }
 
+func TestMAXIncomingForwardedMessageKeepsItsFiles(t *testing.T) {
+	host := &testutil.Host{Fetch: func(request messenger.FetchRequest) messenger.FetchResponse {
+		return messenger.FetchResponse{Status: 200, Base64: "", Headers: map[string][]string{"Content-Type": {"application/pdf"}}, Handle: "blob-2", Size: 456}
+	}}
+	client := testutil.Client(host, map[string]string{"base_url": "https://max.example", "admin_ids": "42"})
+	adapter := &maxAdapter{}
+	adapter.init(client)
+	update := maxUpdate{UpdateType: "message_created", Message: json.RawMessage(`{
+		"sender":{"user_id":42,"first_name":"Ivan"},
+		"recipient":{"chat_id":7,"chat_type":"chat"},
+		"body":{"mid":"mid-2","text":""},
+		"link":{"type":"forward","message":{"mid":"mid-0","text":"","attachments":[{"type":"file","filename":"work.pdf","size":456,"payload":{"url":"https://fd.oneme.ru/getfile?rq=abc"}}],"sender":{"user_id":77,"name":"Елена Лапшина"}}}
+	}`)}
+	if err := adapter.handleUpdate(context.Background(), client, update); err != nil {
+		t.Fatal(err)
+	}
+	var delivered messenger.Delivery
+	for _, call := range host.Calls {
+		if call.Operation == "channel.deliver" {
+			if err := json.Unmarshal(call.Data, &delivered); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if !strings.Contains(delivered.Message.Text, "Елена Лапшина") || len(delivered.Message.Attachments) != 1 {
+		t.Fatalf("delivery %+v", delivered)
+	}
+	attachment := delivered.Message.Attachments[0]
+	if attachment.Kind != "document" || attachment.Handle != "blob-2" || attachment.Name != "work.pdf" {
+		t.Fatalf("attachment %+v", attachment)
+	}
+}
+
 func TestMAXChannelAdminsDrivePeerIdentity(t *testing.T) {
 	host := &testutil.Host{Admins: []string{"42"}}
 	client := testutil.Client(host, map[string]string{"base_url": "https://max.example", "admin_ids": "7"})

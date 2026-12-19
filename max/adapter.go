@@ -67,6 +67,7 @@ type maxMessage struct {
 			Mid         string          `json:"mid"`
 			Text        string          `json:"text"`
 			Attachments []maxAttachment `json:"attachments"`
+			Sender      maxUser         `json:"sender"`
 		} `json:"message"`
 	} `json:"link"`
 }
@@ -263,7 +264,26 @@ func (a *maxAdapter) handleUpdate(ctx context.Context, client *messenger.Client,
 		return err
 	}
 	delivery := messenger.Delivery{Peer: peer, Async: true, Message: messenger.IncomingMessage{Key: key, Text: message.Body.Text}}
+	forwarded := message.Link != nil && strings.EqualFold(message.Link.Type, "forward")
+	if forwarded {
+		// A forward keeps its text and attachments inside link.message and leaves
+		// body empty. Take them as this message's own and name the author, since
+		// the forwarder usually adds nothing of their own.
+		origin := "Переслано от " + message.Link.Message.Sender.display() + "."
+		if original := strings.TrimSpace(message.Link.Message.Text); original != "" {
+			origin += "\n\n" + original
+		}
+		if strings.TrimSpace(delivery.Message.Text) == "" {
+			delivery.Message.Text = origin
+		} else {
+			delivery.Message.Text = origin + "\n\n" + delivery.Message.Text
+		}
+	}
 	delivery.Message.Attachments = a.downloadAll(ctx, client, message.Body.Attachments, &delivery.Message.Text)
+	if forwarded {
+		delivery.Message.Attachments = append(delivery.Message.Attachments,
+			a.downloadAll(ctx, client, message.Link.Message.Attachments, &delivery.Message.Text)...)
+	}
 	if message.Link != nil && strings.EqualFold(message.Link.Type, "reply") {
 		quoted := &messenger.MessageRef{Key: message.Link.Message.Mid, Text: message.Link.Message.Text}
 		quoted.Attachments = a.downloadAll(ctx, client, message.Link.Message.Attachments, &quoted.Text)
