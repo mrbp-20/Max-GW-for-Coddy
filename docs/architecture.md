@@ -40,7 +40,7 @@ The adapter came from the MAX example in
 - `api: 3`, `id: "max-messenger"`, `backend.type: "wazero"`, `entry: "backend.wasm"`;
 - `secret_env: ["MAX_BOT_TOKEN"]` — the host reads the token from the environment;
 - `net.hosts` — the hosts the guest may reach (`platform-api2.max.ru`, `iu.oneme.ru`, `i.oneme.ru`,
-  `fu.oneme.ru`, `oneme.ru`), and `net.ca_file: "mincifry-root.crt"` — the Минцифры root added to the
+  `fu.oneme.ru`, `fd.oneme.ru`, `oneme.ru`), and `net.ca_file: "mincifry-root.crt"` — the Минцифры root added to the
   system roots for this backend only ([certificate.md](certificate.md));
 - `permissions` — `channels.serve`, `channels.deliver`, `channels.commands`, `net.fetch`, `blobs`,
   `kv`;

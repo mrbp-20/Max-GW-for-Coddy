@@ -26,7 +26,7 @@ x509: certificate signed by unknown authority
     "abi": 1,
     "secret_env": ["MAX_BOT_TOKEN"],
     "net": {
-      "hosts": ["platform-api2.max.ru", "iu.oneme.ru", "i.oneme.ru", "fu.oneme.ru", "oneme.ru"],
+      "hosts": ["platform-api2.max.ru", "iu.oneme.ru", "i.oneme.ru", "fu.oneme.ru", "fd.oneme.ru", "oneme.ru"],
       "ca_file": "mincifry-root.crt"
     }
   }

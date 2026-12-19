@@ -179,7 +179,7 @@ func (a *maxAdapter) SendFile(ctx context.Context, client *messenger.Client, req
 
 // maxMediaHosts are the media hosts declared in manifest.json net.hosts: an
 // attachment download and an upload slot must stay on them.
-const maxMediaHosts = "platform-api2.max.ru,iu.oneme.ru,i.oneme.ru,fu.oneme.ru,oneme.ru"
+const maxMediaHosts = "platform-api2.max.ru,iu.oneme.ru,i.oneme.ru,fu.oneme.ru,fd.oneme.ru,oneme.ru"
 
 // trustedMediaHosts adds the host of the configured API address, so a
 // non-standard base_url (a test host, a proxy) works without editing the list.

@@ -40,7 +40,7 @@
 - `api: 3`, `id: "max-messenger"`, `backend.type: "wazero"`, `entry: "backend.wasm"`;
 - `secret_env: ["MAX_BOT_TOKEN"]` — токен читает хост из окружения;
 - `net.hosts` — белый список хостов, куда гостю можно (`platform-api2.max.ru`, `iu.oneme.ru`,
-  `i.oneme.ru`, `fu.oneme.ru`, `oneme.ru`), и `net.ca_file: "mincifry-root.crt"` — корень Минцифры,
+  `i.oneme.ru`, `fu.oneme.ru`, `fd.oneme.ru`, `oneme.ru`), и `net.ca_file: "mincifry-root.crt"` — корень Минцифры,
   добавляемый к системным корням только для этого бэкенда ([certificate.md](certificate.md));
 - `permissions` — `channels.serve`, `channels.deliver`, `channels.commands`, `net.fetch`, `blobs`,
   `kv`;
