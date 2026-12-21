@@ -22,7 +22,7 @@ The gateway works as an **API 3 channel extension**. In this repository you will
 
 | What you need | What for |
 |---|---|
-| **Coddy 1.4.106 or newer with API 3 messenger channel extensions** | Channel extensions are supported in Coddy since version 1.4.97, and the fixes the gateway relies on arrived in release 1.4.106. You need version 1.4.106 or newer. |
+| **Coddy 1.4.106 or newer with API 3 messenger channel extensions** | Channel extensions are supported in Coddy since version 1.4.97, and the fixes the gateway relies on arrived in release 1.4.106. You need version 1.4.106 or newer. Checked on Coddy 1.5.15: the channel API did not change between 1.4.106 and 1.5.15. |
 | **Go 1.26 or newer** | Needed to build from source. `go.mod` asks for the `go1.27.5` toolchain. You can download Go at [go.dev/dl](https://go.dev/dl/). |
 | **Python 3** | `build.sh` uses it to pack the ZIP archive. |
 | **Git** | Needed to clone Coddy and this repository. |

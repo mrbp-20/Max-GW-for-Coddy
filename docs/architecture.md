@@ -96,7 +96,8 @@ text). `/help` and `/start` the host answers itself, without a model turn.
 ## A recent Coddy is required
 
 Messenger channel extensions of API 3 appeared in Coddy in version **1.4.97**, and everything the
-gateway relies on is in release **1.4.106**. You need version 1.4.106 or newer.
+gateway relies on is in release **1.4.106**. You need version 1.4.106 or newer. Checked on Coddy
+1.5.15: the channel API did not change since 1.4.106.
 
 ## Tests
 

@@ -7,7 +7,7 @@ repository — this project is not a copy of Coddy) and this package.
 
 | What you need | What for |
 |---|---|
-| **Coddy 1.4.106 or newer with API 3 messenger channel extensions** | The gateway plugs into channel extensions; older builds have no `extensions.packages`. Channels are supported since 1.4.97, and the fixes the gateway relies on arrived in 1.4.106. |
+| **Coddy 1.4.106 or newer with API 3 messenger channel extensions** | The gateway plugs into channel extensions; older builds have no `extensions.packages`. Channels are supported since 1.4.97, and the fixes the gateway relies on arrived in 1.4.106. Checked on Coddy 1.5.15: the channel API did not change since 1.4.106. |
 | **Go 1.26 or newer** | To build Coddy or this package. `go.mod` asks for the `go1.27.5` toolchain. Download: <https://go.dev/dl/> |
 | **Python 3** | Only `build.sh` needs it, to pack the ZIP. |
 | **Git** | To clone both repositories. |
