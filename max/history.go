@@ -14,6 +14,11 @@ func historyButton(id string, page int, label string) map[string]string {
 	return map[string]string{"type": "callback", "text": label, "payload": "history:" + id + ":" + strconv.Itoa(page)}
 }
 
+// historyCollapseButton brings a paged transcript back to the preview card.
+func historyCollapseButton(id string) map[string]string {
+	return map[string]string{"type": "callback", "text": "Свернуть", "payload": "history:" + id + ":p"}
+}
+
 func historyMenu(text string, buttons ...map[string]string) map[string]any {
 	body := map[string]any{"text": text, "format": "html", "attachments": []any{}}
 	if len(buttons) > 0 {
@@ -40,6 +45,7 @@ func historyCard(client *messenger.Client, result messenger.CommandResult, confi
 		if h.HasMore {
 			buttons = append(buttons, historyButton(result.SessionID, h.Page+1, "Старее →"))
 		}
+		buttons = append(buttons, historyCollapseButton(result.SessionID))
 	} else if h.Total > 0 {
 		if len(h.Lines) > 0 {
 			var preview []string
@@ -61,11 +67,14 @@ func historyCard(client *messenger.Client, result messenger.CommandResult, confi
 }
 
 func (a *maxAdapter) historyPage(ctx context.Context, client *messenger.Client, peer messenger.Peer, mid, key, id, value string) error {
-	page, err := strconv.Atoi(value)
-	if err != nil || page < 0 {
+	args := id + " " + value
+	if value == "p" {
+		// «Свернуть»: снова превью без номера страницы.
+		args = id
+	} else if page, err := strconv.Atoi(value); err != nil || page < 0 {
 		return errMalformedUpdate
 	}
-	result, err := client.Command(ctx, messenger.CommandRequest{Peer: peer, Message: messenger.CommandMessage{Key: key, Name: "history", Arguments: id + " " + strconv.Itoa(page)}})
+	result, err := client.Command(ctx, messenger.CommandRequest{Peer: peer, Message: messenger.CommandMessage{Key: key, Name: "history", Arguments: args}})
 	if err != nil {
 		return err
 	}

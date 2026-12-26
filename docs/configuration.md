@@ -121,7 +121,7 @@ MAX client shows on `/`:
 | `/stop` | everyone | stops the running turn |
 | `/model [id]` | admins | lists models as buttons, switches the session's model |
 | `/resume [id or part of a title]` | admins | lists sessions as buttons, switches the chat to the chosen one |
-| `/history <session id> [page]` | admins | transcript pages, newest first, 15 lines each |
+| `/history <session id> [page]` | admins | transcript pages, newest first, 15 lines each; the «Свернуть» button returns to the preview |
 | `/clear` | admins | starts a new session; the previous one stays on disk |
 | `/mcp <name> on\|off` | admins | turns an MCP server on or off |
 | `/agent`, `/plan`, `/ask` | admins | switches the session's permission mode |

@@ -18,7 +18,7 @@ token.
 |---|---|
 | `max/adapter.go` | `Serve`: the long-poll loop (`GET /updates`, limit 50, timeout 30, a persistent marker), `handleUpdate` (messages, callbacks, `bot_started`, group events), sending, `peer`, `Health` |
 | `max/commands.go` | `command()`: asks the host through `channel.command` and draws the reply — pages of `/model` and `/resume` (10 per page, the host counts the pages), buttons, editing in place; after `/resume` a history card |
-| `max/history.go` | `/history`: the transcript card and page buttons (`historyPage`) |
+| `max/history.go` | `/history`: the transcript card, page buttons and «Свернуть» back to the preview (`historyPage`) |
 | `max/cards.go` | permission and question cards: marking the answer, closing a card once, retrying unclosed cards from the KV (`retryCards`) |
 | `max/files.go` | incoming files and photos (`/files/{token}`, `/videos/{token}`) through blobs; outgoing files through `/uploads` with the token in the KV and a retry of the message that carries the attachment |
 | `max/steps.go` | tool step cards: delivering a step, editing text in place, detail pages, a budget of 12 cards per turn |

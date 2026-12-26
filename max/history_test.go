@@ -114,3 +114,51 @@ func TestMAXHistoryKeepsTheMessageMarkdownLiteral(t *testing.T) {
 		t.Fatalf("a raw tag survived: %q", text)
 	}
 }
+
+func TestMAXHistoryCollapseReturnsToPreview(t *testing.T) {
+	var queries []string
+	host := &testutil.Host{Command: func(req messenger.CommandRequest) messenger.CommandResult {
+		queries = append(queries, req.Message.Name+" "+req.Message.Arguments)
+		if req.Message.Arguments == "sess_a" {
+			return messenger.CommandResult{Kind: "answer", SessionID: "sess_a", History: &messenger.HistoryPage{
+				Title: "Тема", Total: 20, HasMore: true,
+				Lines: []messenger.HistoryLine{{Role: "assistant", Text: "preview line"}},
+			}}
+		}
+		return messenger.CommandResult{Kind: "answer", SessionID: "sess_a", History: &messenger.HistoryPage{
+			Title: "Тема", Total: 20, Page: 0, Pages: 2, HasMore: true, Text: "page text",
+		}}
+	}}
+	client := testutil.Client(host, nil)
+	a := &maxAdapter{}
+	a.init(client)
+
+	pageCard := historyCard(client, messenger.CommandResult{Kind: "answer", SessionID: "sess_a", History: &messenger.HistoryPage{
+		Title: "Тема", Total: 20, Page: 0, Pages: 2, HasMore: true, Text: "page text",
+	}}, "")
+	if raw, err := json.Marshal(pageCard); err != nil || !strings.Contains(string(raw), `"history:sess_a:p"`) || !strings.Contains(string(raw), "Свернуть") {
+		t.Fatalf("page card has no collapse button: %s %v", raw, err)
+	}
+
+	update := maxUpdate{
+		UpdateType: "message_callback",
+		Message:    json.RawMessage(`{"recipient":{"chat_id":7,"chat_type":"chat"},"body":{"mid":"card"}}`),
+		Callback:   json.RawMessage(`{"callback_id":"cb","user":{"user_id":42},"payload":"history:sess_a:p"}`),
+	}
+	if err := a.handleUpdate(t.Context(), client, update); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(queries, ",") != "history sess_a" {
+		t.Fatalf("queries %v", queries)
+	}
+	fetches := maxFetches(t, host)
+	var card *messenger.FetchRequest
+	for i := range fetches {
+		if fetches[i].Method == "PUT" {
+			card = &fetches[i]
+		}
+	}
+	if card == nil || !strings.Contains(card.URL, "message_id=card") || !strings.Contains(card.JSONBody, "preview line") || !strings.Contains(card.JSONBody, "Вся история") {
+		t.Fatalf("collapse %+v", fetches)
+	}
+}
